@@ -1,0 +1,25 @@
+$TTL 3h
+
+[% domain.name %]. IN SOA [% domain.ns.0 %] [% contact %]. (
+	[% serial %]	; serial
+	3h		; refresh after 3 hours
+	1h		; retry after 1 hour
+	1d		; expire after one day
+	1h		; negative caching TTL of 1 hour
+)
+
+[%- IF domain.ns.size > 0 %]
+;
+; NS name servers
+;
+[%- FOREACH addr IN domain.ns %]
+[% domain.name %]. IN NS [% addr %]
+[%- END %]
+[%- END %]
+
+;
+; hosts
+;
+[%- FOREACH host IN domain.hosts %]
+[% host.backwards_ip %].in-addr.arpa. IN PTR [% host.full_hostname %]
+[%- END %]

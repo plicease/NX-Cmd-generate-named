@@ -1,0 +1,47 @@
+$TTL 3h
+
+[% domain.name %]. IN SOA [% domain.ns.0 %] [% contact %]. (
+	[% serial %]	; serial
+	3h		; refresh after 3 hours
+	1h		; retry after 1 hour
+	1d		; expire after one day
+	1h		; negative caching TTL of 1 hour
+)
+
+[%- IF domain.ns.size > 0 %]
+;
+; NS name servers
+;
+[%- FOREACH addr IN domain.ns %]
+[% domain.name %]. IN NS [% addr %]
+[%- END %]
+[%- END %]
+
+
+[%- IF domain.mx.size > 0 %]
+;
+; MX mail exchangers
+;
+[%- FOREACH addr IN domain.mx %]
+[% domain.name %]. IN MX [% addr %]
+[%- END %]
+[%- END %]
+
+[%- IF domain.xmpp %]
+_xmpp-client._tcp.[% domain.name %]. 82698 IN SRV 10 0 5222 [% domain.xmpp %]
+_xmpp-server._tcp.[% domain.name %]. 86400 IN SRV 10 0 5269 [% domain.xmpp %]
+[%- END %]
+
+;
+; hosts
+;
+[%- FOREACH host IN domain.hosts %]
+[%- IF host.ip %]
+[% host.name.pad(16) %] IN A [% host.ip.addr %]
+[%- FOREACH cname IN host.cname_self %]
+[% cname.pad(16) %] IN CNAME [% host.name %]
+[%- END %]
+[%- ELSE %]
+[% host.name %] IN CNAME [% host.cname_ptr %]
+[%- END %]
+[%- END %]

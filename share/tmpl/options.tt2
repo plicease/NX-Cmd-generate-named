@@ -1,0 +1,33 @@
+[%- FOREACH pair IN acl %]
+  acl [% pair.key %] {
+    [%- FOREACH addr IN pair.value %]
+      [% addr %];
+    [%- END %]
+  };
+[%- END %]
+
+options {
+  directory "[% directory %]";
+  [%- IF forwarders.size > 0 %]
+    forwarders {
+      [%- FOREACH addr IN forwarders %]
+        [% addr %];
+      [%- END %]
+    };
+  [%- END %]
+  auth-nxdomain no;
+  [%- IF listen_on.size > 0 %]
+    listen-on {
+      [%- FOREACH addr IN listen_on %]
+        [% addr %];
+      [%- END %]
+    };
+  [%- END %]
+  [%- IF allow_recursion.size > 0 %]
+    allow-recursion {
+      [%- FOREACH addr IN allow_recursion %]
+        [% addr %];
+      [%- END %]
+    };
+  [%- END %]
+};

@@ -1,0 +1,60 @@
+[%- FOREACH domain IN domains %]
+
+  zone "[% domain.name %]" {
+    [%- IF domain.slave %]
+      type slave;
+      file "slave/db.[% domain.name %]";
+      masters { [% domain.slave %]; };
+    [%- ELSE %]
+      type master;
+      file "master/db.[% domain.name %]";
+      allow-update { none; };
+    [%- END %]
+    [%- IF allow_transfer.size > 0 %]
+      allow-transfer { 
+        [%- FOREACH addr IN allow_transfer %]
+          [% addr %];
+        [%- END %]
+      };
+    [%- END %]
+    [%- IF domain.allow_query.size > 0 %]
+      allow-query {
+        [% FOREACH addr IN domain.allow_query %]
+          [% addr %];
+        [% END %]
+      };
+    [%- END %]
+  };
+
+[%- END %]
+
+
+[%- FOREACH domain IN reverse %]
+
+  zone "[% domain.backwards_prefix %].in-addr.arpa" in {
+    [%- IF domain.slave %]
+      type slave;
+      file "slave/db.[% domain.prefix %]";
+      masters { [% domain.slave %]; };
+    [%- ELSE %]
+      type master;
+      file "master/db.[% domain.prefix %]";
+      allow-update { none; };
+    [%- END %]
+    [%- IF allow_transfer.size > 0 %]
+      allow-transfer { 
+        [%- FOREACH addr IN allow_transfer %]
+          [% addr %];
+        [%- END %]
+      };
+    [%- END %]
+    [%- IF domain.allow_query.size > 0 %]
+      allow-query {
+        [% FOREACH addr IN domain.allow_query %]
+          [% addr %];
+        [% END %]
+      };
+    [%- END %]
+  };
+
+[%- END %]
