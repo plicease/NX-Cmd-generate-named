@@ -121,6 +121,7 @@ sub main
   $process->(qw( options.tt2 options.conf ));
   $process->(qw( local.tt2 local.conf ));
 
+  mkdir join('/', $output_directory, qw( master ));
   opendir(my $dh, join('/', $output_directory, qw( master )));
   my %zone_files = map { $_ => 1 } grep !/^\./, readdir $dh;
   closedir $dh;
