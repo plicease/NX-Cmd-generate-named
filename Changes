@@ -2,5 +2,8 @@ Revision history for {{$dist->name}}
 
 {{$NEXT}}
 
+0.02      2013-08-19 10:54:55 -0400
+  - create paths if they don't already exist
+
 0.01      2013-07-16 04:55:16 America/New_York
   - initial version
