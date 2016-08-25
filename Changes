@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+0.04      2016-08-25 14:01:34 -0400
   - require IPC::System::Simple as needed by autodie qw( :all );
 
 0.03      2016-08-25 13:54:52 -0400
