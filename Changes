@@ -2,6 +2,10 @@ Revision history for {{$dist->name}}
 
 {{$NEXT}}
 
+0.03      2016-08-25 13:54:52 -0400
+  - add restart command
+  - generate exits 0 (instead of 2) on success
+
 0.02      2013-08-19 10:54:55 -0400
   - create paths if they don't already exist
 
