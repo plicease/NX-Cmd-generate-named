@@ -154,6 +154,7 @@ sub main
     unlink $path;
   }
   
+  1;
 }
 
 package NX::Cmd::generate::named::Reverse;

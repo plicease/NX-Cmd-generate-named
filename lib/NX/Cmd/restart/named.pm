@@ -9,6 +9,7 @@ use Path::Class qw( dir );
 
 sub main {
 
+  system 'nx', 'generate', 'named';
   system 'sudo', '/etc/init.d/bind9', 'stop';
   
   my $slave_dir = dir(join('/', File::HomeDir->my_home, qw( web etc named slave )));
@@ -20,6 +21,7 @@ sub main {
   
   system 'sudo', '/etc/init.d/bind9', 'start';
 
+  1;
 }
 
 1;
