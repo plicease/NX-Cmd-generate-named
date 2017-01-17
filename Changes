@@ -1,6 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - fix bug where scripts weren't being installed
 
 0.04      2016-08-25 14:01:34 -0400
   - require IPC::System::Simple as needed by autodie qw( :all );
