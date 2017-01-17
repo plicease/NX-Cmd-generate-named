@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+0.05      2017-01-17 14:48:54 -0500
   - fix bug where scripts weren't being installed
 
 0.04      2016-08-25 14:01:34 -0400
