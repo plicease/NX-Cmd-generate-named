@@ -1,6 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Add support for file
 
 0.05      2017-01-17 14:48:54 -0500
   - fix bug where scripts weren't being installed

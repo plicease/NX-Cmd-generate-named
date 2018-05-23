@@ -271,6 +271,7 @@ sub new
     $self->{xmpp} = $arg->{xmpp} if defined $arg->{xmpp};
     $self->{slave} = $arg->{slave} if defined $arg->{slave};
     $self->{allow_query} = $arg->{allow_query} // [];
+    $self->{file} = $arg->{file} if defined $arg->{file};
     if(defined $arg->{host})
     {
       while(my($name,$addr) = each %{ $arg->{host} })
@@ -322,6 +323,15 @@ sub slave {
 }
 
 sub allow_query { shift->{allow_query} }
+
+sub file
+{
+  my($self) = @_;
+  return unless $self->{file};
+  Path::Class::File->new(
+    File::HomeDir->my_home, qw( web etc ), "named." . $self->{file},
+  );
+}
 
 package NX::Cmd::generate::named::Host;
 

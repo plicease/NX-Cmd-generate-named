@@ -1,3 +1,4 @@
+[% USE Scalar %]
 $TTL 3h
 
 [% domain.name %]. IN SOA [% domain.ns.0 %] [% contact %]. (
@@ -35,6 +36,9 @@ _xmpp-server._tcp.[% domain.name %]. 86400 IN SRV 10 0 5269 [% domain.xmpp %]
 ;
 ; hosts
 ;
+[%- IF domain.file %]
+[% domain.file.scalar.slurp %]
+[%- END %]
 [%- FOREACH host IN domain.hosts %]
 [%- IF host.ip %]
 [% host.name.pad(16) %] IN A [% host.ip.addr %]
