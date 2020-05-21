@@ -1,6 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Set $YAML::UseCode = 1 for newer YAML.pm
 
 0.06      2018-05-23 14:55:30 -0400
   - Add support for file

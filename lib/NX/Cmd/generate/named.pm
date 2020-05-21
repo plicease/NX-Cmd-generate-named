@@ -43,6 +43,7 @@ sub share_dir
 
 sub main
 {
+  $YAML::UseCode = 1;
   my $config = do {
     local $YAML::UseCode = 1;
     YAML::LoadFile(join('/', File::HomeDir->my_home, qw( web etc named.yml )));
