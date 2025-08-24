@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+0.08      2025-08-23 22:06:08 -0600
   - sort hosts by name for reproducible zone files
   - added support for TXT records
 
