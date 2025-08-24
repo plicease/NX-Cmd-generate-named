@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - sort hosts by name for reproducible zone files
+  - added support for TXT records
 
 0.07      2020-05-21 11:42:19 -0600
   - Set $YAML::UseCode = 1 for newer YAML.pm

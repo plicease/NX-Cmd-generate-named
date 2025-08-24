@@ -49,3 +49,12 @@ _xmpp-server._tcp.[% domain.name %]. 86400 IN SRV 10 0 5269 [% domain.xmpp %]
 [% host.name %] IN CNAME [% host.cname_ptr %]
 [%- END %]
 [%- END %]
+[%- IF domain.txt.size > 0 %]
+
+;
+; TXT
+;
+[%- FOREACH txt IN domain.txt %]
+[% domain.name %]. IN TXT "[% txt %]"
+[%- END %]
+[%- END %]

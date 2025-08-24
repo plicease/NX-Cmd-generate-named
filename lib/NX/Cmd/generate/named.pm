@@ -79,8 +79,9 @@ sub main
 
   my $default = $config->{default} // {};
 
-  while(my($name,$dconfig) = each %{ $config->{domain} // [] })
+  foreach my $name (sort keys %{ $config->{domain} // [] })
   {
+    my $dconfig = $config->{domain}->{$name};
     my $domain = NX::Cmd::generate::named::Domain->new($name, $default, $dconfig);
     push @{ $stash->{domains} }, $domain;
 
@@ -260,7 +261,7 @@ sub new
 {
   my $ob = shift;
   my $class = ref($ob) || $ob;
-  my $self = bless { name => shift, ns => [], mx => [] }, $class;
+  my $self = bless { name => shift, ns => [], mx => [], txt => [] }, $class;
 
   my %host;
 
@@ -269,6 +270,7 @@ sub new
     die $self->name, ":arg is not a hash" unless ref $arg eq 'HASH';
     $self->{ns} = $arg->{ns} if defined $arg->{ns};
     $self->{mx} = $arg->{mx} if defined $arg->{mx};
+    $self->{txt} = $arg->{txt} if defined $arg->{txt};
     $self->{xmpp} = $arg->{xmpp} if defined $arg->{xmpp};
     $self->{slave} = $arg->{slave} if defined $arg->{slave};
     $self->{allow_query} = $arg->{allow_query} // [];
@@ -313,8 +315,9 @@ sub new
 sub name { shift->{name} }
 sub ns { shift->{ns} }
 sub mx { shift->{mx} }
+sub txt { shift->{txt} }
 sub xmpp { shift->{xmpp} }
-sub hosts { shift->{hosts} }
+sub hosts { [sort { $a->name cmp $b->name } @{ shift->{hosts} } ] }
 
 sub slave {
   my $self = shift;
