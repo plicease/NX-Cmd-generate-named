@@ -18,7 +18,7 @@ use File::ShareDir qw( dist_dir );
 sub share_dir
 {
   state $path;
-  
+
   unless(defined $path)
   {
     if(defined $NX::Cmd::generate::named::VERSION)
@@ -48,15 +48,15 @@ sub main
     local $YAML::UseCode = 1;
     YAML::LoadFile(join('/', File::HomeDir->my_home, qw( web etc named.yml )));
   };
-  
-  local $Template::Stash::SCALAR_OPS->{pad} = sub { 
+
+  local $Template::Stash::SCALAR_OPS->{pad} = sub {
     my $scalar = shift;
-    my $size = shift; 
+    my $size = shift;
     sprintf "%-${size}s", $scalar;
   };
-  
+
   my $output_directory = $config->{options}->{directory} // join('/', File::HomeDir->my_home, qw( web etc named ));
-  
+
   my $stash = {
     reverse => [],
     domains => [],
@@ -72,18 +72,18 @@ sub main
 
   foreach my $addr (@{ $config->{reverse} // [] })
   {
-    my $reverse = new NX::Cmd::generate::named::Reverse($addr);
+    my $reverse = NX::Cmd::generate::named::Reverse->new($addr);
     $reverse->{ns} = $config->{default}->{ns};
     push @{ $stash->{reverse} }, $reverse;
   }
 
   my $default = $config->{default} // {};
-  
+
   while(my($name,$dconfig) = each %{ $config->{domain} // [] })
   {
-    my $domain = new NX::Cmd::generate::named::Domain($name, $default, $dconfig);
+    my $domain = NX::Cmd::generate::named::Domain->new($name, $default, $dconfig);
     push @{ $stash->{domains} }, $domain;
-    
+
     host_loop:
     foreach my $host (@{ $domain->hosts })
     {
@@ -97,25 +97,25 @@ sub main
           next host_loop;
         }
       }
-      
-      my $reverse = new NX::Cmd::generate::named::Reverse(join('/', $host->ip->addr, 32));
+
+      my $reverse = NX::Cmd::generate::named::Reverse->new(join('/', $host->ip->addr, 32));
       $reverse->{ns} = $config->{default}->{ns};
       $reverse->add_host($host);
       push @{ $stash->{reverse} }, $reverse;
     }
   }
-  
-  my $tt2 = new Template({
+
+  my $tt2 = Template->new({
     INCLUDE_PATH => __PACKAGE__->share_dir->subdir('tmpl')->stringify,
     render_die => 1,
     TEMPLATE_EXTENSION => '.tt2',
   });
-  
+
   my $process = sub
   {
-    my $template_fn = shift; 
-    my $output_fn = join('/', $output_directory, @_ ); 
-    say "$template_fn => $output_fn"; 
+    my $template_fn = shift;
+    my $output_fn = join('/', $output_directory, @_ );
+    say "$template_fn => $output_fn";
     $tt2->process($template_fn, $stash, $output_fn) || die $Template::ERROR;
   };
 
@@ -127,7 +127,7 @@ sub main
   opendir(my $dh, join('/', $output_directory, qw( master )));
   my %zone_files = map { $_ => 1 } grep !/^\./, readdir $dh;
   closedir $dh;
-  
+
   foreach my $domain (@{ $stash->{domains} })
   {
     next if $domain->slave;
@@ -154,7 +154,7 @@ sub main
     say "unlink $path";
     unlink $path;
   }
-  
+
   1;
 }
 
@@ -169,11 +169,11 @@ sub new
   {
     $arg = { addr => $arg };
   }
-  
-  my $self = bless { 
-    ip => new NetAddr::IP(split/\//, $arg->{addr}), 
-    hosts => [], 
-    ns => [], 
+
+  my $self = bless {
+    ip => NetAddr::IP->new(split/\//, $arg->{addr}),
+    hosts => [],
+    ns => [],
     slave => $arg->{slave},
     allow_query => $arg->{allow_query} // [],
   }, $class;
@@ -183,11 +183,11 @@ sub new
 sub add_host
 {
   my $self = shift;
-  
+
   die "cannot add host to slave reverse ip table" if $self->slave;
-  
+
   my %hosts = map { ( $_->ip->addr => $_ ) } @{ $self->{hosts} };
-  
+
   foreach my $new_host (@_)
   {
     my $old_host = $hosts{$new_host->ip->addr};
@@ -214,7 +214,7 @@ sub add_host
       $hosts{$new_host->ip->addr} = $new_host;
     }
   }
-  
+
   @{ $self->{hosts} } = sort { $a->ip <=> $b->ip } values %hosts;
 }
 
@@ -245,7 +245,7 @@ sub ip { shift->{ip} }
 sub hosts { shift->{hosts} }
 sub ns { shift->{ns} }
 
-sub slave { 
+sub slave {
   my $self = shift;
   return unless defined $self->{slave};
   my @list = ref($self->{slave}) eq 'ARRAY' ? @{ $self->{slave} } : ($self->{slave});
@@ -261,9 +261,9 @@ sub new
   my $ob = shift;
   my $class = ref($ob) || $ob;
   my $self = bless { name => shift, ns => [], mx => [] }, $class;
-  
+
   my %host;
-  
+
   foreach my $arg (@_)
   {
     die $self->name, ":arg is not a hash" unless ref $arg eq 'HASH';
@@ -296,15 +296,15 @@ sub new
 
   while(my($name,$addr) = each %host)
   {
-    my $host = new NX::Cmd::generate::named::Host($name, $addr);
+    my $host = NX::Cmd::generate::named::Host->new($name, $addr);
     $host->{domain} = $self->name;
     $host->{name} = $self->name . '.'
       if $host->name eq '+';
     push @hosts, $host;
   }
-  
+
   #@hosts = sort { $a->ip <=> $b->ip } @hosts;
-  
+
   $self->{hosts} = \@hosts;
 
   return $self;
@@ -316,7 +316,7 @@ sub mx { shift->{mx} }
 sub xmpp { shift->{xmpp} }
 sub hosts { shift->{hosts} }
 
-sub slave { 
+sub slave {
   my $self = shift;
   return unless defined $self->{slave};
   my @list = ref($self->{slave}) eq 'ARRAY' ? @{ $self->{slave} } : ($self->{slave});
@@ -346,7 +346,7 @@ sub new
   {
     shift @addresses;
     $self->{prefer} = 1 if $+{prefer} eq '+';
-    $self->{ip} = new NetAddr::IP($+{ip});
+    $self->{ip} = NetAddr::IP->new($+{ip});
     $self->{cname_self} = \@addresses;
   }
   elsif(@addresses > 1)
