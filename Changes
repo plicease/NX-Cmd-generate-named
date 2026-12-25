@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+0.09      2026-12-25 16:58:07 +0000
   - Release is now automated with a GitHub Actions workflow
 
 0.08      2025-08-23 22:06:08 -0600
