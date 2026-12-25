@@ -1,0 +1,36 @@
+name: CIP2
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml starts this for the pull request it opens
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cip2:
+    uses: uperl/rust-upt-cip2/.github/workflows/distribution.yml@v0
+
+  # GitHub does not count the checks of a run started by workflow_dispatch towards
+  # a pull request, but it does count a commit status. This has the name of the
+  # check that main requires.
+  report:
+    needs: cip2
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the result as a commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.cip2.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$STATE" \
+            -f context="cip2 / result" \
+            -f description="Started by $GITHUB_ACTOR" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

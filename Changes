@@ -1,6 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Release is now automated with a GitHub Actions workflow
 
 0.08      2025-08-23 22:06:08 -0600
   - sort hosts by name for reproducible zone files
